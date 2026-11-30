@@ -174,6 +174,8 @@ const dev=["localhost","127.0.0.1"].includes(location.hostname);
 const fromStore=(()=>{try{return !!document.referrer&&okHost(new URL(document.referrer).hostname)}catch(e){return false}})();
 let unlocked=false;try{unlocked=localStorage.getItem("ctc_unlock")==="1"}catch(e){}
 if(embedded||fromStore){unlocked=true;try{localStorage.setItem("ctc_unlock","1")}catch(e){}}
+const KH="f5dca17c92f7321a4b4826d216ef43c99fe68676b8c9d0352f887ee3ff49e6b8";
+const urlKey=new URLSearchParams(location.search).get("access");
 
 const DOM={A:"Philosophical Foundations",B:"Concepts and Principles",C:"Measurement, Data Display, and Interpretation",D:"Experimental Design",E:"Ethical and Professional Issues",F:"Behavior Assessment",G:"Behavior-Change Procedures",H:"Selecting and Implementing Interventions",I:"Personnel Supervision and Management"};
 const L="ABCD",$=id=>document.getElementById(id),shell=$("shell"),view=$("view"),tabs=$("tabs"),foot=$("foot"),sheet=$("sheet");
@@ -383,8 +385,10 @@ function finish(){
   foot.className="foot";foot.innerHTML=`<button class="btn" id="dn">Done</button>`;$("dn").onclick=()=>nav("home");scrollTo(0,0);
 }
 view.innerHTML=`<div class="hd"><div class="top">${LOGO}<span class="bn">ClinicalToolsCo</span></div><h1>BCBA Exam Prep</h1><p>Loading question bank…</p></div>`;
+const keyOk=urlKey&&crypto.subtle?crypto.subtle.digest("SHA-256",new TextEncoder().encode(urlKey)).then(b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")===KH).catch(()=>false):Promise.resolve(false);
+keyOk.then(ok=>{if(ok){unlocked=true;try{localStorage.setItem("ctc_unlock","1")}catch(e){}}if(urlKey){try{history.replaceState(null,"",location.pathname)}catch(e){}}
 if(!unlocked&&!dev){view.innerHTML=`<div class="hd"><div class="top">${LOGO}<span class="bn">ClinicalToolsCo</span></div><h1>BCBA Exam Prep</h1><p>Open the app from your ClinicalToolsCo account.</p></div><div class="body"><div class="card pad"><p style="margin:0 0 14px">This app is available to customers inside the ClinicalToolsCo store. Sign in to your account to start practicing.</p><a class="btn" style="text-decoration:none" href="https://clinicaltoolsco.com" target="_top">Go to ClinicalToolsCo</a></div></div>`;tabs.hidden=true}else
-fetch("q.dat").then(r=>r.text()).then(s=>{const k=Uint8Array.from(atob("/ZWKa5zRMeOPRsj6hdvos4MSEpcUqf+azNdYq12bgcA="),c=>c.charCodeAt(0)),b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));for(let i=0;i<b.length;i++)b[i]^=k[i%32];const j=JSON.parse(new TextDecoder().decode(b));BANK=j.items;TASKS=j.tasks;nav("home")}).catch(()=>{view.innerHTML+=`<div class="body"><div class="card pad">The question bank could not load. Check your connection and reopen the app.</div></div>`});
+fetch("q.dat").then(r=>r.text()).then(s=>{const k=Uint8Array.from(atob("/ZWKa5zRMeOPRsj6hdvos4MSEpcUqf+azNdYq12bgcA="),c=>c.charCodeAt(0)),b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));for(let i=0;i<b.length;i++)b[i]^=k[i%32];const j=JSON.parse(new TextDecoder().decode(b));BANK=j.items;TASKS=j.tasks;nav("home")}).catch(()=>{view.innerHTML+=`<div class="body"><div class="card pad">The question bank could not load. Check your connection and reopen the app.</div></div>`});});
 }
 </script>
 </body>

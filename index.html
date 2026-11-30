@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e5245">
+<meta name="robots" content="noindex,nofollow">
+<title>BCBA Exam Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident, solid, native mobile app (Pocket Prep / UWorld / Duolingo class)
+   IDEA: a real phone study app: tab bar, solid brand header, chunky answer cards, coloured feedback bar
+   PICTURE: solid teal header blocks with big numbers; the question card in tests
+   COLOUR and TYPE: solid ClinicalToolsCo teal, white, light grey ground, solid green/red feedback, gold for flags; Plus Jakarta Sans 700/800
+   LAYOUT: 560px app column, fixed bottom tab bar, full-screen test runner */
+:root{color-scheme:light;--teal:#1e5245;--tealD:#123a30;--tealL:#2b6e5d;--gold:#e0a526;--goldD:#b07f12;
+--bg:#f2f4f3;--card:#ffffff;--ink:#0f1f1a;--ink2:#4b5b55;--ink3:#8a9893;--line:#e3e8e6;--line2:#cdd5d2;
+--ok:#1f9d55;--okD:#167a41;--okBg:#e3f6ea;--no:#d64545;--noD:#a83232;--noBg:#fde8e8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#dfe5e2}
+body{color:var(--ink);font:500 15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+#shell{max-width:560px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#shell.run{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.hd{background:var(--teal);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 22px}
+.hd .top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.logo{width:30px;height:30px;flex:none}
+.hd .bn{font-weight:700;font-size:14px;color:#cfe3dc}
+.hd h1{font-size:28px;line-height:1.1;font-weight:800;margin:0;letter-spacing:-.02em}
+.hd p{margin:6px 0 0;color:#cfe3dc;font-size:14px}
+.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.hs{background:var(--tealD);border-radius:14px;padding:12px}
+.hs b{display:block;font-size:24px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.hs span{font-size:12px;font-weight:600;color:#a9cbbf}
+.body{padding:18px 16px 8px}
+.sec{font-size:13px;font-weight:800;color:var(--ink2);margin:22px 4px 10px;text-transform:none}
+.sec:first-child{margin-top:4px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px}
+.pad{padding:16px}
+/* streak */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.day{text-align:center;font-size:11px;font-weight:700;color:var(--ink3)}
+.day i{display:grid;place-items:center;width:34px;height:34px;margin:6px auto 0;border-radius:50%;background:var(--bg);border:2px solid var(--line);color:transparent}
+.day.on i{background:var(--gold);border-color:var(--goldD);color:#fff}
+.day.today{color:var(--ink)}.day.today i{border-color:var(--teal)}
+.row{display:flex;align-items:center;gap:12px}
+.big{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.mute{color:var(--ink2);font-size:13px}
+/* qotd */
+.qotd{border-color:var(--teal)}
+.qotd .lbl{display:inline-block;background:var(--teal);color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+.qotd p{margin:0 0 14px;font-weight:600;font-size:15.5px}
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;background:var(--teal);color:#fff;font-weight:800;font-size:16px;padding:15px 18px;min-height:54px;box-shadow:0 4px 0 var(--tealD);transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--tealD)}
+.btn.w{background:#fff;color:var(--teal);border:2px solid var(--line2);box-shadow:0 4px 0 var(--line2)}
+.btn.w:active:not(:disabled){box-shadow:0 1px 0 var(--line2)}
+.btn.ok{background:var(--ok);box-shadow:0 4px 0 var(--okD)}
+.btn.no{background:var(--no);box-shadow:0 4px 0 var(--noD)}
+.btn:disabled{background:#d7dddb;color:#8c9995;box-shadow:0 4px 0 #c3cbc8;cursor:default}
+.btn:focus-visible,.tile:focus-visible,.tab:focus-visible,.opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn.sm{min-height:44px;padding:10px 14px;font-size:14px;width:auto}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:128px}
+.tile:active{transform:translateY(2px);border-bottom-width:3px}
+.tile[aria-disabled=true]{opacity:.5;cursor:default}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.tile b{font-size:15px;font-weight:800;display:block}
+.tile span{font-size:12.5px;color:var(--ink2);font-weight:600}
+/* list rows */
+.lrow{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:2px solid var(--line)}
+.lrow:last-child{border-bottom:0}
+.lrow .nm{flex:1;font-weight:700;font-size:14px}
+.lrow .nm small{display:block;font-weight:600;color:var(--ink3);font-size:12px}
+.bar{height:10px;background:var(--bg);border-radius:10px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:10px}
+.pct{font-weight:800;font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.lt{font-weight:800;color:var(--teal);width:26px;height:26px;border-radius:8px;background:var(--bg);display:grid;place-items:center;flex:none;font-size:13px}
+/* segmented + chips */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:10px;padding:10px;font-weight:800;font-size:14px;color:var(--ink2);min-height:44px}
+.seg button.on{background:var(--teal);color:#fff}
+.seg+p{margin:8px 4px 0}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;text-align:left;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.chip em{font-style:normal;font-size:12px;font-weight:800;color:var(--ink3);background:var(--bg);border-radius:999px;padding:2px 8px}
+.chip.on{border-color:var(--teal);background:var(--teal);color:#fff}.chip.on em{background:var(--tealD);color:#fff}
+.chk{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:2px solid var(--line);font-weight:700;font-size:14px;cursor:pointer}
+.chk:last-child{border-bottom:0}
+.chk input{appearance:none;width:24px;height:24px;border:2px solid var(--line2);border-radius:7px;flex:none;margin:0;display:grid;place-items:center;cursor:pointer}
+.chk input:checked{background:var(--teal);border-color:var(--teal)}
+.chk input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.step{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.step .ctl{display:flex;align-items:center;gap:8px}
+.step .ctl button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line2);background:#fff;font-size:20px;font-weight:800;color:var(--teal)}
+.step .ctl b{min-width:44px;text-align:center;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+/* tab bar */
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,560px);background:#fff;border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:10}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11px;font-weight:800;color:var(--ink3);min-height:56px;border-radius:12px}
+.tab.on{color:var(--teal)}
+.tab.on svg{stroke-width:2.6}.tab.on::before{content:"";display:block;width:28px;height:4px;border-radius:4px;background:var(--teal);margin:-6px auto 2px}
+/* runner */
+.rh{background:var(--teal);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 12px 14px;position:sticky;top:0;z-index:5}
+.rh .r1{display:flex;align-items:center;gap:8px}
+.ib{width:44px;height:44px;border:0;border-radius:12px;background:var(--tealD);color:#fff;display:grid;place-items:center;flex:none}
+.ib.on{background:var(--gold);color:#fff}
+.rh .ttl{flex:1;text-align:center;font-weight:800;font-size:15px}
+.rh .ttl small{display:block;font-size:12px;color:#a9cbbf;font-weight:700}
+.timer{background:var(--tealD);border-radius:12px;padding:0 12px;height:44px;display:flex;align-items:center;gap:6px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer.warn{background:var(--no)}
+.prog{height:10px;background:var(--tealD);border-radius:10px;margin-top:12px;overflow:hidden}.prog i{display:block;height:100%;background:var(--gold);border-radius:10px;transition:width .25s}
+.qwrap{padding:18px 16px}
+.qmeta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tag{font-size:12px;font-weight:800;padding:5px 10px;border-radius:8px;background:#fff;border:2px solid var(--line);color:var(--ink2)}
+.tag.t{background:var(--teal);border-color:var(--teal);color:#fff}
+.stem{font-size:17.5px;line-height:1.55;font-weight:700;margin:0 0 18px;letter-spacing:-.005em}
+.opt{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:100%;cursor:pointer;padding:14px;background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;margin-bottom:10px;min-height:60px;font-weight:600;font-size:15.5px}
+.opt .l{flex:none;width:32px;height:32px;border-radius:10px;border:2px solid var(--line2);display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--ink2)}
+.opt.sel{border-color:var(--teal);background:#e8f1ee}.opt.sel .l{background:var(--teal);border-color:var(--teal);color:#fff}
+.opt.right{border-color:var(--ok);background:var(--okBg)}.opt.right .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--no);background:var(--noBg)}.opt.wrong .l{background:var(--no);border-color:var(--no);color:#fff}
+.opt.dim{opacity:.55}
+.expl{background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px;margin-top:6px}
+.expl h4{margin:0 0 6px;font-size:14px;font-weight:800;color:var(--teal)}
+.expl p{margin:0;color:var(--ink2);font-size:14.5px;line-height:1.6}
+.foot{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,560px);background:#fff;border-top:2px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom));z-index:10;display:flex;gap:10px;align-items:center}
+.foot.ok{background:var(--okBg);border-top-color:#bfe8cf}.foot.no{background:var(--noBg);border-top-color:#f6c6c6}
+.fb{flex:1;display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.fb .ck{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.foot.ok .fb{color:var(--okD)}.foot.no .fb{color:var(--noD)}
+.foot .btn{width:auto;flex:1}
+.foot .fb+.btn{flex:none;min-width:140px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.grid button{height:44px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+.grid button.a{background:var(--teal);border-color:var(--teal);color:#fff}
+.grid button.f{border-color:var(--gold);box-shadow:inset 0 -4px 0 var(--gold)}
+.grid button.c{outline:3px solid var(--ink);outline-offset:1px}
+.sheet{position:fixed;inset:0;background:rgba(10,20,17,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:var(--bg);width:min(100%,560px);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
+.sheet h3{margin:0 0 4px;font-size:18px;font-weight:800}
+.lg{display:flex;gap:14px;font-size:12px;font-weight:700;color:var(--ink2);margin:8px 0 14px;flex-wrap:wrap}
+.lg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:2px solid var(--line)}
+/* results */
+.score{font-size:64px;font-weight:800;line-height:1;letter-spacing:-.03em;margin:4px 0 0}
+details.rv{background:#fff;border:2px solid var(--line);border-radius:14px;margin-bottom:8px}
+details.rv summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:12px 14px;font-weight:700;font-size:14px}
+details.rv summary::-webkit-details-marker{display:none}
+details.rv summary span.s{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink2);font-weight:600}
+.dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+details.rv .bd{padding:0 14px 14px;font-size:14.5px}
+.ans{border-radius:10px;padding:10px 12px;margin:8px 0;font-weight:600;background:var(--bg)}
+.ans.g{background:var(--okBg)}.ans.r{background:var(--noBg)}
+.note{font-size:12.5px;font-weight:600;color:var(--ink3);text-align:center;margin:18px 8px 6px}
+input[type=date]{font:600 16px "Plus Jakarta Sans",sans-serif;border:2px solid var(--line2);border-radius:12px;padding:10px 12px;min-height:48px;background:#fff;color:var(--ink);width:100%}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#3a2a05;font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;border:0}
+@media(max-width:380px){.tiles{grid-template-columns:minmax(0,1fr)}.hs b{font-size:20px}.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="shell"><div id="view"></div></div>
+<nav class="tabs" id="tabs"></nav>
+<div id="foot"></div>
+<div id="sheet"></div>
+<script>
+{
+let BANK=[],TASKS={};
+const ALLOW=["clinicaltoolsco.com","payhip.com"];
+const okHost=h=>ALLOW.some(a=>h===a||h.endsWith("."+a));
+const embedded=(()=>{try{if(window.top===window.self)return false}catch(e){}let src=[];try{if(location.ancestorOrigins)src=[...location.ancestorOrigins]}catch(e){}if(!src.length&&document.referrer)src=[document.referrer];return src.some(u=>{try{return okHost(new URL(u).hostname)}catch(e){return false}})})();
+const dev=["localhost","127.0.0.1"].includes(location.hostname);
+
+const DOM={A:"Philosophical Foundations",B:"Concepts and Principles",C:"Measurement, Data Display, and Interpretation",D:"Experimental Design",E:"Ethical and Professional Issues",F:"Behavior Assessment",G:"Behavior-Change Procedures",H:"Selecting and Implementing Interventions",I:"Personnel Supervision and Management"};
+const L="ABCD",$=id=>document.getElementById(id),shell=$("shell"),view=$("view"),tabs=$("tabs"),foot=$("foot"),sheet=$("sheet");
+const KEY="ctc_bcba_v2";
+let P;try{P=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+P=Object.assign({q:{},days:[],hist:[],exam:"",qotd:{}},P||{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(x).padStart(2,"0")};
+const dkey=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const col=p=>p>=75?"var(--ok)":p>=60?"var(--gold)":"var(--no)";
+const st=id=>P.q[id]||(P.q[id]={n:0,c:0,last:null,f:false});
+const record=(id,ok)=>{const s=st(id);s.n++;if(ok)s.c++;s.last=ok;const t=dkey();if(!P.days.includes(t))P.days.push(t);save()};
+const SV={
+ home:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+ prac:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5" stroke-linecap="round" fill="none"/></svg>',
+ stats:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="12" width="4.5" height="9" rx="1.5"/><rect x="9.75" y="7" width="4.5" height="14" rx="1.5"/><rect x="16.5" y="3" width="4.5" height="18" rx="1.5"/></svg>',
+ set:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ bolt:'<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+ exam:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
+ miss:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+ target:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="#fff"/></svg>',
+ x:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ flag:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M5 21V4h11l-2 4 2 4H7v9z"/></svg>',
+ gridI:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
+ clock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ ok:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
+ no:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ fire:'<svg width="22" height="22" viewBox="0 0 24 24" fill="#e0a526"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5s.5 2.5 2.5 2.5C10.5 8 12 2 12 2z"/></svg>'
+};
+const LOGO='<svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#fff"/><path d="M23.5 12.2a7.5 7.5 0 1 0 0 11.6" fill="none" stroke="#1e5245" stroke-width="3.2" stroke-linecap="round"/><circle cx="25.5" cy="18" r="2.4" fill="#e0a526"/></svg>';
+let tab="home",S=null,tick=null,cfg={mode:"tutor",pool:"unused",doms:Object.keys(DOM),n:10};
+const form=m=>BANK.filter(q=>q.m===m);
+function pickMock(){openSheet(`<h3>Full mock exam</h3><p class="mute" style="margin:0 0 14px">185 questions · 4 hours · scored at the end, like test day.</p><div style="display:grid;gap:12px">${[1,2].map(m=>{const h=P.hist.filter(x=>x.label==="Mock exam "+m);return`<button class="btn ${m===2?"w":""}" data-mk="${m}">Mock exam ${m}${h.length?" · last "+h[h.length-1].pct+"%":""}</button>`}).join("")}</div>`);sheet.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{closeSheet();run(form(+b.dataset.mk),"Mock exam "+b.dataset.mk,"timed")})}
+
+function nav(t){tab=t;S=null;clearInterval(tick);shell.classList.remove("run");foot.innerHTML="";foot.className="";tabs.hidden=false;
+  tabs.innerHTML=[["home","Home"],["prac","Practice"],["stats","Stats"],["set","Settings"]].map(([k,l])=>`<button class="tab ${k===t?"on":""}" data-t="${k}">${SV[k]}${l}</button>`).join("");
+  tabs.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>nav(b.dataset.t));
+  ({home,prac,stats,set:settings})[t]();scrollTo(0,0)}
+
+function overall(){let a=0,c=0;BANK.forEach(q=>{const s=P.q[q.id];if(s&&s.n){a++;if(s.last)c++}});return{a,c,p:a?Math.round(c/a*100):0}}
+function domStats(){const r={};BANK.forEach(q=>{const s=P.q[q.id];r[q.d]=r[q.d]||{a:0,c:0,t:0};r[q.d].t++;if(s&&s.n){r[q.d].a++;if(s.last)r[q.d].c++}});return r}
+function streak(){let n=0;const d=new Date();if(!P.days.includes(dkey(d)))d.setDate(d.getDate()-1);while(P.days.includes(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
+const missedIds=()=>BANK.filter(q=>P.q[q.id]&&P.q[q.id].last===false).map(q=>q.id);
+
+function home(){
+  const o=overall(),sk=streak(),today=new Date(),dow=(today.getDay()+6)%7;
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(today);d.setDate(today.getDate()-dow+i);return{l:"MTWTFSS"[i],on:P.days.includes(dkey(d)),t:i===dow}});
+  const qi=Math.floor(new Date(dkey()).getTime()/864e5)%BANK.length,qd=BANK[qi],qa=P.qotd[dkey()];
+  let cd="";if(P.exam){const n=Math.ceil((new Date(P.exam+"T00:00")-new Date(dkey()+"T00:00"))/864e5);cd=n>0?n+" days to exam":n===0?"Exam day":"" }
+  const miss=missedIds().length,mockN=Math.min(185,BANK.length);
+  view.innerHTML=`<div class="hd"><div class="top">${LOGO}<span class="bn">ClinicalToolsCo</span><span style="flex:1"></span>${cd?`<span class="pill">${esc(cd)}</span>`:`<button class="pill" id="setExam">Set exam date</button>`}</div>
+    <h1>BCBA Exam Prep</h1><p>BACB 6th Edition Task List · ${BANK.length} questions</p>
+    <div class="hstats"><div class="hs"><b>${o.p}%</b><span>Score</span></div><div class="hs"><b>${o.a}<small style="font-size:14px;color:#a9cbbf">/${BANK.length}</small></b><span>Answered</span></div><div class="hs"><b>${sk}</b><span>Day streak</span></div></div></div>
+  <div class="body">
+    <div class="card pad"><div class="row">${SV.fire}<div style="flex:1"><div style="font-weight:800">${sk?sk+" day streak":"Start your streak"}</div><div class="mute">${P.days.includes(dkey())?"You studied today. Nice work.":"Answer one question today to keep it going."}</div></div></div>
+      <div class="week">${days.map(d=>`<div class="day ${d.on?"on":""} ${d.t?"today":""}">${d.l}<i>${d.on?SV.ok:""}</i></div>`).join("")}</div></div>
+    <div class="sec">Question of the day</div>
+    <div class="card pad qotd"><span class="lbl">${qa!==undefined?(qa===qd.k?"Answered correctly":"Answered"):"Today"}</span><p>${esc(qd.s.length>150?qd.s.slice(0,qd.s.lastIndexOf(" ",150))+"…":qd.s)}</p><button class="btn" id="qotd">${qa!==undefined?"Review answer":"Answer now"}</button></div>
+    <div class="sec">Study modes</div>
+    <div class="tiles">
+      <button class="tile" data-go="quick"><span class="ic" style="background:var(--teal)">${SV.bolt}</span><span><b>Quick 10</b><span>10 questions with rationales</span></span></button>
+      <button class="tile" data-go="mock"><span class="ic" style="background:#1d3f6e">${SV.exam}</span><span><b>Mock exams</b><span>2 full-length, 185 each</span></span></button>
+      <button class="tile" data-go="weak"><span class="ic" style="background:#b4532a">${SV.target}</span><span><b>Weakest domain</b><span>Drill your lowest area</span></span></button>
+      <button class="tile" data-go="miss" aria-disabled="${miss?"false":"true"}"><span class="ic" style="background:#8a3d6b">${SV.miss}</span><span><b>Missed questions</b><span>${miss} to review</span></span></button>
+    </div>
+    <p class="note">${BANK.length} exam-style questions mapped to all 104 tasks.</p>
+  </div>`;
+  const se=$("setExam");if(se)se.onclick=()=>nav("set");
+  $("qotd").onclick=()=>run([qd],"Question of the day","tutor",{qotd:true});
+  view.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const g=b.dataset.go;
+    if(g==="quick")run(shuffle(BANK).slice(0,10),"Quick 10","tutor");
+    if(g==="mock")pickMock();
+    if(g==="weak"){const ds=domStats();const w=Object.keys(ds).sort((a,b)=>(ds[a].a?ds[a].c/ds[a].a:-1)-(ds[b].a?ds[b].c/ds[b].a:-1))[0];run(shuffle(BANK.filter(q=>q.d===w)),"Domain "+w,"tutor")}
+    if(g==="miss"&&miss)run(shuffle(BANK.filter(q=>missedIds().includes(q.id))),"Missed questions","tutor")});
+}
+
+function poolOf(p){return BANK.filter(q=>{const s=P.q[q.id];if(p==="unused")return!s||!s.n;if(p==="incorrect")return s&&s.last===false;if(p==="flagged")return s&&s.f;return true})}
+function prac(){
+  const pools=[["unused","Unused"],["incorrect","Incorrect"],["flagged","Flagged"],["all","All"]];
+  const avail=poolOf(cfg.pool).filter(q=>cfg.doms.includes(q.d));
+  cfg.n=Math.max(1,Math.min(cfg.n,avail.length||1));
+  const mockN=Math.min(185,BANK.length);
+  view.innerHTML=`<div class="hd"><div class="top">${LOGO}<span class="bn">ClinicalToolsCo</span></div><h1>Practice</h1><p>Build a custom quiz or sit a full mock exam.</p></div>
+  <div class="body">
+    <div class="card pad row"><span class="ic" style="background:#1d3f6e">${SV.exam}</span><div style="flex:1"><div style="font-weight:800">Full mock exams</div><div class="mute">2 forms · ${mockN} questions · ${Math.round(mockN*240/185)>=60?(Math.floor(Math.round(mockN*240/185)/60)+" hr "+(Math.round(mockN*240/185)%60?Math.round(mockN*240/185)%60+" min":"")):Math.round(mockN*240/185)+" min"} · exam conditions</div></div><button class="btn sm" id="mock">Start</button></div>
+    <div class="sec">Build your own quiz</div>
+    <div class="seg"><button data-m="tutor" class="${cfg.mode==="tutor"?"on":""}">Tutor</button><button data-m="timed" class="${cfg.mode==="timed"?"on":""}">Timed</button></div>
+    <p class="mute">${cfg.mode==="tutor"?"See the answer and rationale after every question.":"Exam pacing, 78 seconds per question. Answers shown at the end."}</p>
+    <div class="sec">Question pool</div>
+    <div class="chips">${pools.map(([k,l])=>`<button class="chip ${cfg.pool===k?"on":""}" data-p="${k}">${l}<em>${poolOf(k).length}</em></button>`).join("")}</div>
+    <div class="sec">Domains</div>
+    <div class="card"><label class="chk"><input type="checkbox" id="allD" ${cfg.doms.length===Object.keys(DOM).filter(d=>BANK.some(q=>q.d===d)).length?"checked":""}>All domains</label>${Object.keys(DOM).filter(d=>BANK.some(q=>q.d===d)).map(d=>`<label class="chk"><input type="checkbox" data-d="${d}" ${cfg.doms.includes(d)?"checked":""}><span class="lt">${d}</span><span style="flex:1">${DOM[d]}</span></label>`).join("")}</div>
+    <div class="sec">Number of questions</div>
+    <div class="card pad step"><span class="mute">${avail.length} available</span><span class="ctl"><button id="dec" aria-label="Fewer">−</button><b>${avail.length?cfg.n:0}</b><button id="inc" aria-label="More">+</button></span></div>
+    <div style="margin-top:18px"><button class="btn" id="go" ${avail.length?"":"disabled"}>Start quiz</button></div>
+  </div>`;
+  $("mock").onclick=pickMock;
+  view.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.m;prac()});
+  view.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{cfg.pool=b.dataset.p;prac()});
+  view.querySelectorAll("[data-d]").forEach(c=>c.onchange=()=>{const d=c.dataset.d;cfg.doms=c.checked?[...cfg.doms,d]:cfg.doms.filter(x=>x!==d);prac()});
+  $("allD").onchange=e=>{cfg.doms=e.target.checked?Object.keys(DOM).filter(d=>BANK.some(q=>q.d===d)):[];prac()};
+  $("dec").onclick=()=>{cfg.n=Math.max(1,cfg.n-1);prac()};$("inc").onclick=()=>{cfg.n=Math.min(avail.length,cfg.n+1);prac()};
+  $("go").onclick=()=>run(shuffle(avail).slice(0,cfg.n),"Custom quiz",cfg.mode);
+}
+
+function stats(){
+  const o=overall(),ds=domStats(),inc=missedIds().length;
+  const order=Object.keys(ds).sort((a,b)=>(ds[a].a?ds[a].c/ds[a].a:2)-(ds[b].a?ds[b].c/ds[b].a:2));
+  view.innerHTML=`<div class="hd"><div class="top">${LOGO}<span class="bn">ClinicalToolsCo</span></div><h1>Stats</h1><p>Based on your most recent answer to each question.</p>
+    <div class="hstats"><div class="hs"><b>${o.c}</b><span>Correct</span></div><div class="hs"><b>${inc}</b><span>Incorrect</span></div><div class="hs"><b>${BANK.length-o.a}</b><span>Unused</span></div></div></div>
+  <div class="body">
+    <div class="card pad"><div class="row"><div style="flex:1"><div class="mute" style="font-weight:700">Overall score</div><div class="score" style="color:${o.a?col(o.p):"var(--ink3)"}">${o.p}%</div></div><div style="text-align:right"><div class="mute" style="font-weight:700">Bank progress</div><div class="big">${Math.round(o.a/BANK.length*100)}%</div></div></div>
+      <div class="bar" style="margin-top:14px"><i style="width:${o.a/BANK.length*100}%;background:var(--teal)"></i></div></div>
+    <div class="sec">Domains, weakest first</div>
+    <div class="card">${order.map(d=>{const v=ds[d],p=v.a?Math.round(v.c/v.a*100):0;return`<div class="lrow"><span class="lt">${d}</span><div class="nm">${DOM[d]}<small>${v.a} of ${v.t} answered</small><div class="bar"><i style="width:${v.a?p:0}%;background:${col(p)}"></i></div></div><span class="pct" style="color:${v.a?col(p):"var(--ink3)"}">${v.a?p+"%":"0%"}</span></div>`}).join("")}</div>
+    ${P.hist.length?`<div class="sec">Recent sessions</div><div class="card">${P.hist.slice(-8).reverse().map(h=>`<div class="lrow"><div class="nm">${esc(h.label)}<small>${esc(h.date)} · ${h.n} questions</small></div><span class="pct" style="color:${col(h.pct)}">${h.pct}%</span></div>`).join("")}</div>`:""}
+  </div>`;
+}
+
+function settings(){
+  view.innerHTML=`<div class="hd"><div class="top">${LOGO}<span class="bn">ClinicalToolsCo</span></div><h1>Settings</h1><p>Exam date and study data.</p></div>
+  <div class="body">
+    <div class="sec">Exam date</div>
+    <div class="card pad"><input type="date" id="ed" value="${esc(P.exam)}"><p class="mute" style="margin:8px 0 0">Shows a countdown on your home screen.</p></div>
+    <div class="sec">Question bank</div>
+    <div class="card"><div class="lrow"><div class="nm">BCBA practice bank<small>Aligned to the BACB 6th Edition Task List</small></div><span class="pct">${BANK.length}</span></div><div class="lrow"><div class="nm">Full mock exams<small>Two fixed forms of 185 questions</small></div><span class="pct">2</span></div><div class="lrow"><div class="nm">Task list coverage<small>Every task in the 6th Edition Task List</small></div><span class="pct">${Object.keys(TASKS).length}</span></div></div>
+    <div class="sec">Data</div>
+    <div class="card pad"><button class="btn w" id="reset">Reset all progress</button><p class="mute" style="margin:10px 0 0">Progress is saved on this device.</p></div>
+    <p class="note">ClinicalToolsCo. Independent study material, not affiliated with or endorsed by the BACB.</p>
+  </div>`;
+  $("ed").onchange=e=>{P.exam=e.target.value;save()};
+  let sure=false;$("reset").onclick=e=>{if(!sure){sure=true;e.target.textContent="Tap again to confirm reset";e.target.classList.remove("w");e.target.classList.add("no");return}
+    P={q:{},days:[],hist:[],exam:P.exam,qotd:{}};save();nav("set")};
+}
+
+/* ---------- runner ---------- */
+function run(qs,label,mode,opt={}){
+  S={qs,label,mode,i:0,ans:{},checked:{},t0:Date.now(),end:mode==="timed"?Date.now()+Math.round(qs.length*240*60/185)*1000:0,opt};
+  if(opt.qotd&&P.qotd[dkey()]!==undefined){S.ans[qs[0].id]=P.qotd[dkey()];S.checked[qs[0].id]=true}
+  shell.classList.add("run");tabs.hidden=true;clearInterval(tick);
+  if(mode==="timed")tick=setInterval(()=>{const l=Math.round((S.end-Date.now())/1000),t=$("tm");if(t){t.lastChild.textContent=fmt(l);t.classList.toggle("warn",l<300)}if(l<=0)finish()},1000);
+  q();
+}
+function q(){
+  const x=S.qs[S.i],a=S.ans[x.id],tutor=S.mode==="tutor",chk=tutor&&S.checked[x.id],n=S.qs.length,s=st(x.id);
+  const done=tutor?Object.keys(S.checked).length:Object.keys(S.ans).length,left=Math.round((S.end-Date.now())/1000);
+  view.innerHTML=`<div class="rh"><div class="r1"><button class="ib" id="quit" aria-label="Exit">${SV.x}</button>
+    <div class="ttl">${esc(S.label)}<small>Question ${S.i+1} of ${n}</small></div>
+    ${tutor?"":`<span class="timer ${left<300?"warn":""}" id="tm">${SV.clock}<span>${fmt(left)}</span></span>`}
+    <button class="ib ${s.f?"on":""}" id="flag" aria-label="Flag">${SV.flag}</button>${tutor?"":`<button class="ib" id="grid" aria-label="All questions">${SV.gridI}</button>`}</div>
+    <div class="prog"><i style="width:${done/n*100}%"></i></div></div>
+  <div class="qwrap"><div class="qmeta"><span class="tag t">Domain ${x.d}</span><span class="tag">Task ${esc(x.t)}</span>${s.f?`<span class="tag" style="border-color:var(--gold);color:var(--goldD)">Flagged</span>`:""}</div>
+    <p class="stem">${esc(x.s)}</p>
+    ${x.o.map((o,j)=>{let c="";if(chk)c=j===x.k?"right":j===a?"wrong":"dim";else if(a===j)c="sel";return`<button class="opt ${c}" data-j="${j}" ${chk?"disabled":""}><span class="l">${chk&&j===x.k?SV.ok:chk&&j===a?SV.no:L[j]}</span><span>${esc(o)}</span></button>`}).join("")}
+    ${chk?`<div class="expl"><h4>Rationale</h4><p>${esc(x.r)}</p><p style="margin-top:10px;font-size:13px"><b style="color:var(--ink)">Task ${esc(x.t)}</b> ${esc(TASKS[x.t]||"")}</p></div>`:""}</div>`;
+  const last=S.i===n-1;
+  if(tutor){
+    if(chk){const ok=a===x.k;foot.className="foot "+(ok?"ok":"no");foot.innerHTML=`<div class="fb"><span class="ck" style="background:${ok?"var(--ok)":"var(--no)"}">${ok?SV.ok:SV.no}</span>${ok?"Correct!":"Incorrect"}</div><button class="btn ${ok?"ok":"no"}" id="nx">${last?"See results":"Continue"}</button>`}
+    else{foot.className="foot";foot.innerHTML=`<button class="btn" id="ck" ${a===undefined?"disabled":""}>Check answer</button>`}
+  }else{foot.className="foot";foot.innerHTML=`<button class="btn w" id="pv" ${S.i?"":"disabled"} style="flex:0 0 auto;width:auto;padding:15px 20px">Back</button><button class="btn" id="nx">${last?"Review and submit":"Next"}</button>`}
+  view.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.ans[x.id]=+b.dataset.j;q()});
+  $("quit").onclick=()=>{const any=Object.keys(S.ans).length;if(!any)return nav(tab);openSheet(`<h3>Leave this session?</h3><p class="mute" style="margin:0 0 16px">${tutor?"Answers you've checked are saved to your stats.":"This exam won't be scored."}</p><div style="display:grid;gap:12px"><button class="btn" id="sk">Keep going</button><button class="btn w" id="lv">Leave session</button></div>`);$("sk").onclick=closeSheet;$("lv").onclick=()=>{closeSheet();nav(tab)}};
+  $("flag").onclick=()=>{s.f=!s.f;save();q()};
+  const g=$("grid");if(g)g.onclick=openGrid;
+  const ck=$("ck");if(ck)ck.onclick=()=>{S.checked[x.id]=true;record(x.id,a===x.k);if(S.opt.qotd){P.qotd[dkey()]=a;save()}q()};
+  const pv=$("pv");if(pv)pv.onclick=()=>{S.i--;q();scrollTo(0,0)};
+  const nx=$("nx");if(nx)nx.onclick=()=>{if(!last){S.i++;q();scrollTo(0,0)}else if(tutor)finish();else confirmEnd()};
+}
+function openSheet(h){sheet.innerHTML=`<div class="sheet"><div class="in">${h}</div></div>`;sheet.firstChild.onclick=e=>{if(e.target===sheet.firstChild)closeSheet()}}
+function closeSheet(){sheet.innerHTML=""}
+function openGrid(){openSheet(`<h3>All questions</h3><div class="lg"><span><i style="background:var(--teal);border-color:var(--teal)"></i>Answered</span><span><i style="border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)"></i>Flagged</span><span><i></i>Unanswered</span></div>
+  <div class="grid">${S.qs.map((y,j)=>`<button class="${S.ans[y.id]!==undefined?"a":""} ${st(y.id).f?"f":""} ${j===S.i?"c":""}" data-g="${j}">${j+1}</button>`).join("")}</div><div style="margin-top:16px"><button class="btn" id="rs">Review and submit</button></div>`);
+  sheet.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{S.i=+b.dataset.g;closeSheet();q();scrollTo(0,0)});$("rs").onclick=()=>{closeSheet();confirmEnd()}}
+function confirmEnd(){
+  const n=S.qs.length,un=n-Object.keys(S.ans).length,fl=S.qs.filter(y=>st(y.id).f).length;
+  openSheet(`<h3>Submit exam?</h3><p class="mute" style="margin:0 0 14px">Your answers will be scored and can't be changed.</p>
+  <div class="card" style="margin-bottom:16px"><div class="lrow"><div class="nm">Answered</div><span class="pct">${n-un}</span></div><div class="lrow"><div class="nm">Unanswered</div><span class="pct" style="color:${un?"var(--no)":"inherit"}">${un}</span></div><div class="lrow"><div class="nm">Flagged</div><span class="pct">${fl}</span></div></div>
+  <div style="display:grid;gap:12px"><button class="btn" id="sub">Submit exam</button><button class="btn w" id="bk">Return to exam</button></div>`);
+  $("sub").onclick=()=>{closeSheet();finish()};$("bk").onclick=closeSheet;
+}
+function finish(){
+  clearInterval(tick);
+  const R=S;S=null;
+  if(R.mode==="timed")R.qs.forEach(x=>{if(R.ans[x.id]!==undefined)record(x.id,R.ans[x.id]===x.k)});
+  const qs=R.qs,right=qs.filter(x=>R.ans[x.id]===x.k).length,pct=Math.round(right/qs.length*100),used=Math.round((Date.now()-R.t0)/1000);
+  if(!R.opt.qotd){P.hist.push({label:R.label,pct,n:qs.length,date:new Date().toLocaleDateString(undefined,{month:"short",day:"numeric"})});P.hist=P.hist.slice(-50);save()}
+  if(R.opt.qotd)return nav("home");
+  const by={};qs.forEach(x=>{by[x.d]=by[x.d]||[0,0];by[x.d][1]++;if(R.ans[x.id]===x.k)by[x.d][0]++});
+  let f="all";
+  const draw=()=>{
+    const list=qs.map((x,j)=>({x,j})).filter(({x})=>f==="all"||R.ans[x.id]!==x.k);
+    view.innerHTML=`<div class="hd" style="background:${pct>=75?"#167a41":pct>=60?"#8a6410":"var(--teal)"}"><div class="top">${LOGO}<span class="bn" style="color:#fff">${esc(R.label)} complete</span></div>
+      <div class="score" style="color:#fff">${pct}%</div><p style="color:#fff;opacity:1;font-weight:700">${pct>=75?"Strong result. Keep this pace.":pct>=60?"Close. Target your weaker domains next.":"Good baseline. Review the rationales below."}</p>
+      <div class="hstats"><div class="hs" style="background:${pct>=75?"#0e5a2f":pct>=60?"#694b09":"var(--tealD)"}"><b>${right}/${qs.length}</b><span style="color:#fff">Correct</span></div><div class="hs" style="background:${pct>=75?"#0e5a2f":pct>=60?"#694b09":"var(--tealD)"}"><b>${fmt(used)}</b><span style="color:#fff">Total time</span></div><div class="hs" style="background:${pct>=75?"#0e5a2f":pct>=60?"#694b09":"var(--tealD)"}"><b>${fmt(Math.round(used/qs.length))}</b><span style="color:#fff">Per question</span></div></div></div>
+    <div class="body"><div class="sec">By domain</div>
+      <div class="card">${Object.keys(by).sort().map(d=>{const[r,t]=by[d],p=Math.round(r/t*100);return`<div class="lrow"><span class="lt">${d}</span><div class="nm">${DOM[d]}<div class="bar"><i style="width:${p}%;background:${col(p)}"></i></div></div><span class="pct">${r}/${t}</span></div>`}).join("")}</div>
+      <div class="sec">Review</div>
+      <div class="seg" style="margin-bottom:12px"><button data-f="all" class="${f==="all"?"on":""}">All ${qs.length}</button><button data-f="miss" class="${f==="miss"?"on":""}">Missed ${qs.length-right}</button></div>
+      ${list.length?list.map(({x,j})=>{const a=R.ans[x.id],ok=a===x.k;return`<details class="rv"><summary><span class="dot" style="background:${ok?"var(--ok)":"var(--no)"}">${ok?SV.ok:SV.no}</span>Q${j+1}<span class="s">${esc(x.s)}</span></summary><div class="bd"><p style="margin:0 0 6px;font-weight:600">${esc(x.s)}</p>
+        <div class="ans ${ok?"g":"r"}">Your answer: ${a===undefined?"Not answered":L[a]+". "+esc(x.o[a])}</div>${ok?"":`<div class="ans g">Correct: ${L[x.k]}. ${esc(x.o[x.k])}</div>`}<div class="expl"><h4>Rationale</h4><p>${esc(x.r)}</p></div></div></details>`}).join(""):`<p class="mute" style="text-align:center">No missed questions. Excellent.</p>`}
+    </div>`;
+    view.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{f=b.dataset.f;draw()});
+  };
+  draw();shell.classList.add("run");tabs.hidden=true;
+  foot.className="foot";foot.innerHTML=`<button class="btn" id="dn">Done</button>`;$("dn").onclick=()=>nav("home");scrollTo(0,0);
+}
+view.innerHTML=`<div class="hd"><div class="top">${LOGO}<span class="bn">ClinicalToolsCo</span></div><h1>BCBA Exam Prep</h1><p>Loading question bank…</p></div>`;
+if(!embedded&&!dev){view.innerHTML=`<div class="hd"><div class="top">${LOGO}<span class="bn">ClinicalToolsCo</span></div><h1>BCBA Exam Prep</h1><p>Open the app from your ClinicalToolsCo account.</p></div><div class="body"><div class="card pad"><p style="margin:0 0 14px">This app is available to customers inside the ClinicalToolsCo store. Sign in to your account to start practicing.</p><a class="btn" style="text-decoration:none" href="https://clinicaltoolsco.com" target="_top">Go to ClinicalToolsCo</a></div></div>`;tabs.hidden=true}else
+fetch("q.dat").then(r=>r.text()).then(s=>{const k=Uint8Array.from(atob("/ZWKa5zRMeOPRsj6hdvos4MSEpcUqf+azNdYq12bgcA="),c=>c.charCodeAt(0)),b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));for(let i=0;i<b.length;i++)b[i]^=k[i%32];const j=JSON.parse(new TextDecoder().decode(b));BANK=j.items;TASKS=j.tasks;nav("home")}).catch(()=>{view.innerHTML+=`<div class="body"><div class="card pad">The question bank could not load. Check your connection and reopen the app.</div></div>`});
+}
+</script>
+</body>
+</html>
